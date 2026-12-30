@@ -1,10 +1,22 @@
 import { useState, useEffect } from 'react';
 import api from '../api/axios';
 
+const REQUIREMENTS = [
+  'Sofa Set',
+  'L-Shape Sofa',
+  'Recliner',
+  'Solid Wood Bed',
+  'Dining Table Set',
+  'Accent Chair',
+  'Center Table',
+  'Other',
+];
+
 export default function LeadPopup() {
   const [isOpen, setIsOpen] = useState(false);
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
+  const [requirement, setRequirement] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState(false);
@@ -70,6 +82,12 @@ export default function LeadPopup() {
       return;
     }
 
+    // Requirement validation
+    if (!requirement) {
+      setError('Please select your requirement');
+      return;
+    }
+
     setLoading(true);
 
     try {
@@ -77,6 +95,7 @@ export default function LeadPopup() {
       await api.post('/leads', {
         name: name.trim(),
         phone: phone.trim(),
+        requirement,
         source: 'popup'
       });
 
@@ -223,6 +242,31 @@ export default function LeadPopup() {
                   className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-brand-terracotta focus:border-transparent transition-all text-sm"
                   disabled={loading}
                 />
+              </div>
+
+              {/* Requirement */}
+              <div>
+                <label
+                  htmlFor="popup-requirement"
+                  className="block text-sm font-semibold text-gray-700 mb-2"
+                >
+                  Looking For <span className="text-red-500">*</span>
+                </label>
+
+                <select
+                  id="popup-requirement"
+                  value={requirement}
+                  onChange={(e) => setRequirement(e.target.value)}
+                  className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-brand-terracotta focus:border-transparent transition-all text-sm bg-white"
+                  disabled={loading}
+                >
+                  <option value="">Select requirement</option>
+                  {REQUIREMENTS.map((item) => (
+                    <option key={item} value={item}>
+                      {item}
+                    </option>
+                  ))}
+                </select>
               </div>
 
               {/* Submit Button */}
